@@ -47,9 +47,11 @@ jobs:
           case "$PLATFORM:$ARCH" in
             all:all)      M='[{"platform":"windows","os":"windows-latest","arch":"amd64","label":"win-x64","channel":"stable"},{"platform":"windows","os":"windows-11-arm","arch":"arm64","label":"win-arm64","channel":"master"},{"platform":"linux","os":"ubuntu-22.04","arch":"amd64","label":"linux-x64","channel":"stable"},{"platform":"linux","os":"ubuntu-24.04-arm","arch":"arm64","label":"linux-arm64","channel":"master"},{"platform":"macos","os":"macos-15-intel","arch":"x64","label":"macos-x64","channel":"stable"},{"platform":"macos","os":"macos-latest","arch":"arm64","label":"macos-arm64","channel":"stable"},{"platform":"android","os":"ubuntu-latest","arch":"arm64","label":"android-arm64-v8a","channel":"stable"},{"platform":"android","os":"ubuntu-latest","arch":"arm","label":"android-armeabi-v7a","channel":"stable"},{"platform":"android","os":"ubuntu-latest","arch":"amd64","label":"android-x86_64","channel":"stable"}]' ;;
             windows:all)  M='[{"platform":"windows","os":"windows-latest","arch":"amd64","label":"win-x64","channel":"stable"},{"platform":"windows","os":"windows-11-arm","arch":"arm64","label":"win-arm64","channel":"master"}]' ;;
-            windows:*)    M="[{\"platform\":\"windows\",\"os\":\"windows-latest\",\"arch\":\"$ARCH\",\"label\":\"win\",\"channel\":\"stable\"}]" ;;
-            linux:all)    M='[{"platform":"linux","os":"ubuntu-22.04","arch":"amd64","label":"linux-x64","channel":"stable"}]' ;;
-            linux:*)      M="[{\"platform\":\"linux\",\"os\":\"ubuntu-22.04\",\"arch\":\"$ARCH\",\"label\":\"linux\",\"channel\":\"stable\"}]" ;;
+            windows:arm64) M='[{"platform":"windows","os":"windows-11-arm","arch":"arm64","label":"win-arm64","channel":"master"}]' ;;
+            windows:*)    M="[{\"platform\":\"windows\",\"os\":\"windows-latest\",\"arch\":\"$ARCH\",\"label\":\"win-x64\",\"channel\":\"stable\"}]" ;;
+            linux:all)    M='[{"platform":"linux","os":"ubuntu-22.04","arch":"amd64","label":"linux-x64","channel":"stable"},{"platform":"linux","os":"ubuntu-24.04-arm","arch":"arm64","label":"linux-arm64","channel":"master"}]' ;;
+            linux:arm64)  M='[{"platform":"linux","os":"ubuntu-24.04-arm","arch":"arm64","label":"linux-arm64","channel":"master"}]' ;;
+            linux:*)      M="[{\"platform\":\"linux\",\"os\":\"ubuntu-22.04\",\"arch\":\"$ARCH\",\"label\":\"linux-x64\",\"channel\":\"stable\"}]" ;;
             macos:all)    M='[{"platform":"macos","os":"macos-15-intel","arch":"x64","label":"macos-x64","channel":"stable"},{"platform":"macos","os":"macos-latest","arch":"arm64","label":"macos-arm64","channel":"stable"}]' ;;
             macos:x64)    M='[{"platform":"macos","os":"macos-15-intel","arch":"x64","label":"macos-x64","channel":"stable"}]' ;;
             macos:arm64)  M='[{"platform":"macos","os":"macos-latest","arch":"arm64","label":"macos-arm64","channel":"stable"}]' ;;
