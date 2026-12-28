@@ -172,6 +172,24 @@ jobs:
           echo "$HOME/bin" >> "$GITHUB_PATH"
           command -v unzip
 
+      - name: Install llvm-mingw for cgo
+        if: matrix.platform == 'windows' && matrix.arch == 'arm64'
+        shell: bash
+        run: |
+          set -e
+          # cgo 编 arm64 的 Tailscale 要 aarch64-w64-mingw32-clang；runner 只有 MSVC，给不了这个
+          VER=20261215
+          URL="https://github.com/mstorsjo/llvm-mingw/releases/download/$VER/llvm-mingw-$VER-ucrt-aarch64.zip"
+          curl -fsSL "$URL" -o "$RUNNER_TEMP/llvm-mingw.zip"
+          mkdir -p "$RUNNER_TEMP/llvm-mingw"
+          unzip -q "$RUNNER_TEMP/llvm-mingw.zip" -d "$RUNNER_TEMP/llvm-mingw"
+          BIN="$(find "$RUNNER_TEMP/llvm-mingw" -maxdepth 2 -type d -name bin | head -1)"
+          [ -n "$BIN" ] || { echo "× llvm-mingw 解包后没有 bin"; exit 1; }
+          # GITHUB_PATH 要 Windows 形式，MSYS 的 /d/... 加进去对后续步骤无效
+          if command -v cygpath >/dev/null 2>&1; then BIN="$(cygpath -w "$BIN")"; fi
+          echo "$BIN" >> "$GITHUB_PATH"
+          "$BIN/aarch64-w64-mingw32-clang" --version | head -1
+
       - name: Setup Go
         uses: actions/setup-go@v6
         with:
