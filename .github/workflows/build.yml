@@ -71,7 +71,8 @@ jobs:
           set -e
           case "$TAG" in
             latest-lufei|latest-mitu|lufei-closed) ;;
-            *) echo "× release tag must be one of: latest-lufei / latest-mitu / lufei-closed (got: $TAG)"; exit 1 ;;
+            v[0-9]*.[0-9]*.[0-9]*) ;;
+            *) echo "× release tag must be latest-lufei / latest-mitu / lufei-closed or vX.Y.Z (got: $TAG)"; exit 1 ;;
           esac
           gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1 \
             || gh release create "$TAG" --repo "$REPO" --title "$TAG" --notes "auto build $(date -u +%Y-%m-%dT%H:%M:%SZ)" --latest=false
@@ -106,24 +107,24 @@ jobs:
           git -C /tmp/app-private fetch -q --depth 1 origin "$REF"
           git -C /tmp/app-private checkout -q FETCH_HEAD
           echo "app commit: $(git -C /tmp/app-private rev-parse HEAD)"
-          echo "CORE_SHA=$(git -C /tmp/app-private ls-tree HEAD core/Clash.Meta | awk '{print $3}')" >> "$GITHUB_ENV"
+          echo "CONCORD_SHA=$(git -C /tmp/app-private ls-tree HEAD concord | awk '{print $3}')" >> "$GITHUB_ENV"
           echo "PRISM_SHA=$(git -C /tmp/app-private ls-tree HEAD plugins/prism_ui | awk '{print $3}')" >> "$GITHUB_ENV"
           git -C /tmp/app-private archive --format=tar HEAD | tar -x -C .
           rm -rf /tmp/app-private
           git add -A
           git -c user.name=ci -c user.email=ci@localhost commit -qm "overlay private sources"
 
-      - name: Clone private core
+      - name: Clone concord submodule
         env:
           TOKEN: ${{ secrets.PRIVATE_TOKEN }}
         shell: bash
         run: |
           set -e
-          URL="https://x-access-token:${TOKEN}@github.com/${CORE_PRIVATE}.git"
-          rm -rf core/Clash.Meta
-          git -c credential.helper= clone -q "$URL" core/Clash.Meta
-          git -C core/Clash.Meta checkout -q "$CORE_SHA"
-          echo "core commit: $(git -C core/Clash.Meta rev-parse HEAD)"
+          URL="https://x-access-token:${TOKEN}@github.com/${GH_OWNER}/lfexp-concord.git"
+          rm -rf concord
+          git -c credential.helper= clone -q "$URL" concord
+          git -C concord checkout -q "$CONCORD_SHA"
+          echo "concord commit: $(git -C concord rev-parse HEAD)"
 
       - name: Clone prism_ui
         env:
@@ -172,10 +173,8 @@ jobs:
       - name: Setup Go
         uses: actions/setup-go@v6
         with:
-          go-version: "1.27"
-          cache-dependency-path: |
-            core/Clash.Meta/go.sum
-            core/go.sum
+          go-version: "1.27.3"
+          cache-dependency-path: concord/crates/tsnet/go/go.sum
 
       - name: Setup Android NDK
         if: matrix.platform == 'android'
@@ -206,7 +205,7 @@ jobs:
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: "3.50.1"
+          flutter-version: "3.50.4"
           channel: ${{ matrix.channel }}
 
       - name: Setup Xcode
@@ -231,7 +230,7 @@ jobs:
       - name: Build
         shell: bash
         env:
-          RELEASE_TAG: v2.0.7
+          RELEASE_TAG: v2.1.0
           ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
           ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
